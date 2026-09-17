@@ -4,6 +4,37 @@
   padding: 0 16px;
 }
 
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+button {
+  font: inherit;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--text);
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--text-muted);
+}
+
+button.danger {
+  color: #b00020;
+  border-color: #e5b8c0;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .restaurant-list {
   list-style: none;
   padding: 0;
@@ -16,6 +47,39 @@
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 16px 20px;
+}
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.restaurant-form {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+}
+
+.form-field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.form-field input,
+.form-field textarea {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
 }
 
 .notes {
