@@ -93,11 +93,21 @@ button:disabled {
 }
 
 .form-field input,
-.form-field textarea {
+.form-field textarea,
+.form-field select {
   font: inherit;
   padding: 8px 10px;
   border: 1px solid var(--border);
   border-radius: 6px;
+}
+
+.search-row {
+  display: flex;
+  gap: 12px;
+}
+
+.search-row .form-field {
+  flex: 1;
 }
 
 .checkbox-row {

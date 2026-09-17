@@ -1,4 +1,10 @@
-import type { DatePlan, DatePlanInput, Restaurant, RestaurantInput } from './types'
+import type {
+  DatePlan,
+  DatePlanInput,
+  Restaurant,
+  RestaurantInput,
+  RestaurantSearch,
+} from './types'
 
 async function getErrorMessage(res: Response): Promise<string> {
   try {
@@ -37,6 +43,19 @@ function jsonBody(method: string, body: unknown): RequestInit {
 
 export function listRestaurants(): Promise<Restaurant[]> {
   return request<Restaurant[]>('/api/restaurants')
+}
+
+export function searchRestaurants(search: RestaurantSearch): Promise<Restaurant[]> {
+  const params = new URLSearchParams()
+  if (search.query) {
+    params.set('q', search.query)
+  }
+  if (search.lat !== undefined && search.lon !== undefined) {
+    params.set('lat', String(search.lat))
+    params.set('lon', String(search.lon))
+    params.set('within_miles', String(search.withinMiles))
+  }
+  return request<Restaurant[]>(`/api/restaurants?${params.toString()}`)
 }
 
 export function createRestaurant(input: RestaurantInput): Promise<Restaurant> {

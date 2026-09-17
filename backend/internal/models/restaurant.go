@@ -7,12 +7,13 @@ import (
 )
 
 type Restaurant struct {
-	ID           int64     `json:"id"`
-	Name         string    `json:"name"`
-	Neighborhood string    `json:"neighborhood"`
-	Cuisine      string    `json:"cuisine"`
-	Notes        string    `json:"notes"`
-	CreatedAt    time.Time `json:"created_at"`
+	ID            int64     `json:"id"`
+	Name          string    `json:"name"`
+	Neighborhood  string    `json:"neighborhood"`
+	Cuisine       string    `json:"cuisine"`
+	Notes         string    `json:"notes"`
+	CreatedAt     time.Time `json:"created_at"`
+	DistanceMiles *float64  `json:"distance_miles,omitempty"`
 }
 
 type RestaurantInput struct {

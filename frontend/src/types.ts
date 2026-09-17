@@ -5,6 +5,7 @@ export interface Restaurant {
   cuisine: string
   notes: string
   created_at: string
+  distance_miles?: number
 }
 
 export interface RestaurantInput {
@@ -12,6 +13,13 @@ export interface RestaurantInput {
   neighborhood: string
   cuisine: string
   notes: string
+}
+
+export interface RestaurantSearch {
+  query: string
+  withinMiles: number
+  lat?: number
+  lon?: number
 }
 
 export interface DatePlanStop {

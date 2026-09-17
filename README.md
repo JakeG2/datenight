@@ -42,4 +42,14 @@ POST   /api/date-plans
 PUT    /api/date-plans/{id}
 DELETE /api/date-plans/{id}
 DELETE /api/date-plans/{id}/stops/{stopId}
-``` 
+```
+
+`GET /api/restaurants` accepts optional filters:
+
+```
+?q=cozy                  free text over name, cuisine, neighborhood, notes
+&cuisine=italian         cuisine match
+&lat=41.8781&lon=-87.6298&within_miles=10
+                         distance filter (all three together);
+                         results are ordered by distance and include distance_miles
+```

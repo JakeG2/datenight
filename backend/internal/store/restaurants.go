@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -12,6 +14,18 @@ import (
 )
 
 var ErrNotFound = errors.New("not found")
+
+type RestaurantFilters struct {
+	Query       string
+	Cuisine     string
+	Latitude    *float64
+	Longitude   *float64
+	WithinMiles float64
+}
+
+func (f RestaurantFilters) HasAny() bool {
+	return f.Query != "" || f.Cuisine != "" || f.Latitude != nil || f.Longitude != nil || f.WithinMiles != 0
+}
 
 type RestaurantStore struct {
 	pool *pgxpool.Pool
@@ -35,6 +49,90 @@ func (s *RestaurantStore) List(ctx context.Context) ([]models.Restaurant, error)
 		var r models.Restaurant
 		if err := rows.Scan(&r.ID, &r.Name, &r.Neighborhood, &r.Cuisine, &r.Notes, &r.CreatedAt); err != nil {
 			return nil, fmt.Errorf("scan restaurant: %w", err)
+		}
+		restaurants = append(restaurants, r)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate restaurants: %w", err)
+	}
+	return restaurants, nil
+}
+
+func (s *RestaurantStore) Search(ctx context.Context, f RestaurantFilters) ([]models.Restaurant, error) {
+	var (
+		clauses []string
+		args    []any
+	)
+
+	if f.Query != "" {
+		idx := len(args) + 1
+		args = append(args, "%"+f.Query+"%")
+		clauses = append(clauses, fmt.Sprintf(
+			"(name ILIKE $%d OR cuisine ILIKE $%d OR neighborhood ILIKE $%d OR notes ILIKE $%d)",
+			idx, idx, idx, idx,
+		))
+	}
+
+	if f.Cuisine != "" {
+		idx := len(args) + 1
+		args = append(args, "%"+f.Cuisine+"%")
+		clauses = append(clauses, fmt.Sprintf("cuisine ILIKE $%d", idx))
+	}
+
+	located := f.Latitude != nil && f.Longitude != nil && f.WithinMiles > 0
+
+	selectList := restaurantColumns
+	where := strings.Join(clauses, " AND ")
+
+	if located {
+		latIdx := len(args) + 1
+		lonIdx := len(args) + 2
+		milesIdx := len(args) + 3
+		args = append(args, *f.Latitude, *f.Longitude, f.WithinMiles)
+
+		haversine := fmt.Sprintf(
+			"(3958.8 * acos(least(1.0, cos(radians(latitude)) * cos(radians($%d)) * cos(radians($%d) - radians(longitude)) + sin(radians(latitude)) * sin(radians($%d)))))",
+			latIdx, lonIdx, latIdx,
+		)
+		selectList += ", " + haversine + " AS distance_miles"
+
+		distanceClause := "latitude IS NOT NULL AND longitude IS NOT NULL AND " + haversine + " <= $" + strconv.Itoa(milesIdx)
+		if where != "" {
+			where = "(" + where + ") AND " + distanceClause
+		} else {
+			where = distanceClause
+		}
+	}
+
+	query := "SELECT " + selectList + " FROM restaurants"
+	if where != "" {
+		query += " WHERE " + where
+	}
+	if located {
+		query += " ORDER BY distance_miles"
+	} else {
+		query += " ORDER BY name"
+	}
+
+	rows, err := s.pool.Query(ctx, query, args...)
+	if err != nil {
+		return nil, fmt.Errorf("search restaurants: %w", err)
+	}
+	defer rows.Close()
+
+	restaurants := make([]models.Restaurant, 0)
+	for rows.Next() {
+		var r models.Restaurant
+		if located {
+			err := rows.Scan(&r.ID, &r.Name, &r.Neighborhood, &r.Cuisine, &r.Notes, &r.CreatedAt, &r.DistanceMiles)
+			if err != nil {
+				return nil, fmt.Errorf("scan restaurant: %w", err)
+			}
+		} else {
+			err := rows.Scan(&r.ID, &r.Name, &r.Neighborhood, &r.Cuisine, &r.Notes, &r.CreatedAt)
+			if err != nil {
+				return nil, fmt.Errorf("scan restaurant: %w", err)
+			}
 		}
 		restaurants = append(restaurants, r)
 	}

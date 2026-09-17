@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import DatePlansView from './components/DatePlansView'
+import MoodView from './components/MoodView'
 import RestaurantsView from './components/RestaurantsView'
 import './App.css'
 
-type View = 'restaurants' | 'plans'
+type View = 'restaurants' | 'plans' | 'mood'
 
 function App() {
   const [view, setView] = useState<View>('restaurants')
@@ -27,9 +28,18 @@ function App() {
         >
           Date Plans
         </button>
+        <button
+          type="button"
+          className={view === 'mood' ? 'tab active' : 'tab'}
+          onClick={() => setView('mood')}
+        >
+          Mood
+        </button>
       </nav>
 
-      {view === 'restaurants' ? <RestaurantsView /> : <DatePlansView />}
+      {view === 'restaurants' && <RestaurantsView />}
+      {view === 'plans' && <DatePlansView />}
+      {view === 'mood' && <MoodView />}
     </main>
   )
 }
