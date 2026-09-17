@@ -9,6 +9,7 @@ import (
 	"github.com/jake/datenight/backend/internal/config"
 	"github.com/jake/datenight/backend/internal/db"
 	"github.com/jake/datenight/backend/internal/handlers"
+	"github.com/jake/datenight/backend/internal/store"
 )
 
 func main() {
@@ -34,6 +35,11 @@ func run() error {
 	mux := http.NewServeMux()
 	health := handlers.NewHealth(pool)
 	mux.HandleFunc("GET /healthz", health.Check)
+
+	restaurantStore := store.NewRestaurantStore(pool)
+	restaurants := handlers.NewRestaurants(restaurantStore)
+	mux.HandleFunc("GET /api/restaurants", restaurants.List)
+	mux.HandleFunc("GET /api/restaurants/{id}", restaurants.Get)
 
 	server := &http.Server{
 		Addr:    ":" + cfg.Port,
