@@ -44,6 +44,15 @@ func run() error {
 	mux.HandleFunc("PUT /api/restaurants/{id}", restaurants.Update)
 	mux.HandleFunc("DELETE /api/restaurants/{id}", restaurants.Delete)
 
+	datePlanStore := store.NewDatePlanStore(pool)
+	datePlans := handlers.NewDatePlans(datePlanStore)
+	mux.HandleFunc("GET /api/date-plans", datePlans.List)
+	mux.HandleFunc("POST /api/date-plans", datePlans.Create)
+	mux.HandleFunc("GET /api/date-plans/{id}", datePlans.Get)
+	mux.HandleFunc("PUT /api/date-plans/{id}", datePlans.Update)
+	mux.HandleFunc("DELETE /api/date-plans/{id}", datePlans.Delete)
+	mux.HandleFunc("DELETE /api/date-plans/{id}/stops/{stopId}", datePlans.DeleteStop)
+
 	server := &http.Server{
 		Addr:    ":" + cfg.Port,
 		Handler: mux,

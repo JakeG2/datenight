@@ -36,7 +36,7 @@ export default function RestaurantForm({
   }
 
   return (
-    <form className="restaurant-form" onSubmit={handleSubmit}>
+    <form className="form-card" onSubmit={handleSubmit}>
       <h2>{title}</h2>
 
       {error && <p className="error">{error}</p>}

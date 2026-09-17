@@ -4,7 +4,23 @@
   padding: 0 16px;
 }
 
-.app-header {
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.tab {
+  border-color: transparent;
+  background: transparent;
+}
+
+.tab.active {
+  background: #fff;
+  border-color: var(--border);
+}
+
+.view-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -55,7 +71,7 @@ button:disabled {
   margin-top: 12px;
 }
 
-.restaurant-form {
+.form-card {
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -67,6 +83,13 @@ button:disabled {
   display: grid;
   gap: 4px;
   margin-bottom: 12px;
+  border: none;
+  padding: 0;
+  margin-inline: 0;
+}
+
+.form-field legend {
+  margin-bottom: 6px;
 }
 
 .form-field input,
@@ -75,6 +98,26 @@ button:disabled {
   padding: 8px 10px;
   border: 1px solid var(--border);
   border-radius: 6px;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stops {
+  display: grid;
+  gap: 8px;
+  padding-left: 20px;
+  margin: 8px 0 0;
+}
+
+.stops li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .form-actions {

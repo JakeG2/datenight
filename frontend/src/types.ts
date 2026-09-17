@@ -13,3 +13,24 @@ export interface RestaurantInput {
   cuisine: string
   notes: string
 }
+
+export interface DatePlanStop {
+  id: number
+  restaurant_id: number
+  restaurant_name: string
+  position: number
+}
+
+export interface DatePlan {
+  id: number
+  title: string
+  notes: string
+  stops: DatePlanStop[]
+  created_at: string
+}
+
+export interface DatePlanInput {
+  title: string
+  notes: string
+  restaurant_ids: number[]
+}

@@ -36,4 +36,10 @@ GET    /api/restaurants/{id}
 POST   /api/restaurants
 PUT    /api/restaurants/{id}
 DELETE /api/restaurants/{id}
+GET    /api/date-plans
+GET    /api/date-plans/{id}
+POST   /api/date-plans
+PUT    /api/date-plans/{id}
+DELETE /api/date-plans/{id}
+DELETE /api/date-plans/{id}/stops/{stopId}
 ``` 

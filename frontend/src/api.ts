@@ -1,4 +1,4 @@
-import type { Restaurant, RestaurantInput } from './types'
+import type { DatePlan, DatePlanInput, Restaurant, RestaurantInput } from './types'
 
 async function getErrorMessage(res: Response): Promise<string> {
   try {
@@ -12,41 +12,61 @@ async function getErrorMessage(res: Response): Promise<string> {
   return `Request failed (${res.status})`
 }
 
-export async function listRestaurants(): Promise<Restaurant[]> {
-  const res = await fetch('/api/restaurants')
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(path, init)
   if (!res.ok) {
     throw new Error(await getErrorMessage(res))
   }
-  return res.json()
+  return res.json() as Promise<T>
 }
 
-export async function createRestaurant(input: RestaurantInput): Promise<Restaurant> {
-  const res = await fetch('/api/restaurants', {
-    method: 'POST',
+async function requestNoContent(path: string, init: RequestInit): Promise<void> {
+  const res = await fetch(path, init)
+  if (!res.ok) {
+    throw new Error(await getErrorMessage(res))
+  }
+}
+
+function jsonBody(method: string, body: unknown): RequestInit {
+  return {
+    method,
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  })
-  if (!res.ok) {
-    throw new Error(await getErrorMessage(res))
+    body: JSON.stringify(body),
   }
-  return res.json()
 }
 
-export async function updateRestaurant(id: number, input: RestaurantInput): Promise<Restaurant> {
-  const res = await fetch(`/api/restaurants/${id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  })
-  if (!res.ok) {
-    throw new Error(await getErrorMessage(res))
-  }
-  return res.json()
+export function listRestaurants(): Promise<Restaurant[]> {
+  return request<Restaurant[]>('/api/restaurants')
 }
 
-export async function deleteRestaurant(id: number): Promise<void> {
-  const res = await fetch(`/api/restaurants/${id}`, { method: 'DELETE' })
-  if (!res.ok) {
-    throw new Error(await getErrorMessage(res))
-  }
+export function createRestaurant(input: RestaurantInput): Promise<Restaurant> {
+  return request<Restaurant>('/api/restaurants', jsonBody('POST', input))
+}
+
+export function updateRestaurant(id: number, input: RestaurantInput): Promise<Restaurant> {
+  return request<Restaurant>(`/api/restaurants/${id}`, jsonBody('PUT', input))
+}
+
+export function deleteRestaurant(id: number): Promise<void> {
+  return requestNoContent(`/api/restaurants/${id}`, { method: 'DELETE' })
+}
+
+export function listDatePlans(): Promise<DatePlan[]> {
+  return request<DatePlan[]>('/api/date-plans')
+}
+
+export function createDatePlan(input: DatePlanInput): Promise<DatePlan> {
+  return request<DatePlan>('/api/date-plans', jsonBody('POST', input))
+}
+
+export function updateDatePlan(id: number, input: DatePlanInput): Promise<DatePlan> {
+  return request<DatePlan>(`/api/date-plans/${id}`, jsonBody('PUT', input))
+}
+
+export function deleteDatePlan(id: number): Promise<void> {
+  return requestNoContent(`/api/date-plans/${id}`, { method: 'DELETE' })
+}
+
+export function deleteDatePlanStop(planId: number, stopId: number): Promise<void> {
+  return requestNoContent(`/api/date-plans/${planId}/stops/${stopId}`, { method: 'DELETE' })
 }
