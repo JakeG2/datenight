@@ -44,13 +44,18 @@ func (s *RestaurantStore) List(ctx context.Context) ([]models.Restaurant, error)
 	return restaurants, nil
 }
 
-func (s *RestaurantStore) Get(ctx context.Context, id int64) (models.Restaurant, error) {
+func scanRestaurant(row pgx.Row) (models.Restaurant, error) {
 	var r models.Restaurant
-	err := s.pool.QueryRow(
+	err := row.Scan(&r.ID, &r.Name, &r.Neighborhood, &r.Cuisine, &r.Notes, &r.CreatedAt)
+	return r, err
+}
+
+func (s *RestaurantStore) Get(ctx context.Context, id int64) (models.Restaurant, error) {
+	r, err := scanRestaurant(s.pool.QueryRow(
 		ctx,
 		"SELECT "+restaurantColumns+" FROM restaurants WHERE id = $1",
 		id,
-	).Scan(&r.ID, &r.Name, &r.Neighborhood, &r.Cuisine, &r.Notes, &r.CreatedAt)
+	))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return models.Restaurant{}, ErrNotFound
 	}
@@ -58,4 +63,42 @@ func (s *RestaurantStore) Get(ctx context.Context, id int64) (models.Restaurant,
 		return models.Restaurant{}, fmt.Errorf("get restaurant %d: %w", id, err)
 	}
 	return r, nil
+}
+
+func (s *RestaurantStore) Create(ctx context.Context, input models.RestaurantInput) (models.Restaurant, error) {
+	r, err := scanRestaurant(s.pool.QueryRow(
+		ctx,
+		"INSERT INTO restaurants (name, neighborhood, cuisine, notes) VALUES ($1, $2, $3, $4) RETURNING "+restaurantColumns,
+		input.Name, input.Neighborhood, input.Cuisine, input.Notes,
+	))
+	if err != nil {
+		return models.Restaurant{}, fmt.Errorf("create restaurant: %w", err)
+	}
+	return r, nil
+}
+
+func (s *RestaurantStore) Update(ctx context.Context, id int64, input models.RestaurantInput) (models.Restaurant, error) {
+	r, err := scanRestaurant(s.pool.QueryRow(
+		ctx,
+		"UPDATE restaurants SET name = $1, neighborhood = $2, cuisine = $3, notes = $4 WHERE id = $5 RETURNING "+restaurantColumns,
+		input.Name, input.Neighborhood, input.Cuisine, input.Notes, id,
+	))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return models.Restaurant{}, ErrNotFound
+	}
+	if err != nil {
+		return models.Restaurant{}, fmt.Errorf("update restaurant %d: %w", id, err)
+	}
+	return r, nil
+}
+
+func (s *RestaurantStore) Delete(ctx context.Context, id int64) error {
+	tag, err := s.pool.Exec(ctx, "DELETE FROM restaurants WHERE id = $1", id)
+	if err != nil {
+		return fmt.Errorf("delete restaurant %d: %w", id, err)
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return nil
 }

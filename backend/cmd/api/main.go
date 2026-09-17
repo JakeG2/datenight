@@ -40,6 +40,9 @@ func run() error {
 	restaurants := handlers.NewRestaurants(restaurantStore)
 	mux.HandleFunc("GET /api/restaurants", restaurants.List)
 	mux.HandleFunc("GET /api/restaurants/{id}", restaurants.Get)
+	mux.HandleFunc("POST /api/restaurants", restaurants.Create)
+	mux.HandleFunc("PUT /api/restaurants/{id}", restaurants.Update)
+	mux.HandleFunc("DELETE /api/restaurants/{id}", restaurants.Delete)
 
 	server := &http.Server{
 		Addr:    ":" + cfg.Port,
