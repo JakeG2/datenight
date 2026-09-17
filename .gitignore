@@ -1,0 +1,10 @@
+# Go
+backend/bin/
+*.out
+
+# Environment
+.env
+
+# Editors / OS
+.DS_Store
+*.swp
