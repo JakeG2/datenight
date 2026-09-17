@@ -1,0 +1,28 @@
+.app {
+  max-width: 720px;
+  margin: 32px auto;
+  padding: 0 16px;
+}
+
+.restaurant-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.restaurant-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 20px;
+}
+
+.notes {
+  color: var(--text-muted);
+  margin-bottom: 0;
+}
+
+.error {
+  color: #b00020;
+}
